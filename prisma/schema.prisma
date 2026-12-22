@@ -1,0 +1,10 @@
+// Models are added with their features (see docs/ARCHITECTURE_AND_SYSTEM_DESIGN.md section 7).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

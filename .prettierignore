@@ -1,0 +1,7 @@
+src/generated/
+package-lock.json
+# Hand-maintained documents keep their authored table layout.
+docs/ARCHITECTURE_AND_SYSTEM_DESIGN.md
+docs/CODING_CONVENTIONS.md
+# Maintained by `next dev`.
+AGENTS.md

@@ -1,0 +1,39 @@
+# dependencies
+/node_modules
+
+# generated code (recreated by `npm install` via `prisma generate`)
+/src/generated/
+
+# testing
+/coverage
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# local uploads and other runtime data; never commit candidate files
+/var/
+
+# env files; only the safe example is committed
+.env*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# project documents and agent instructions stay local (not pushed), except the
+# architecture and coding conventions, which every contributor needs
+/docs/*
+!/docs/ARCHITECTURE_AND_SYSTEM_DESIGN.md
+!/docs/CODING_CONVENTIONS.md
+/AGENTS.md
+/CLAUDE.md
+/.claude/

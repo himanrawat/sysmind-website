@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
+
+/* Design tokens. Components use these through Tailwind utilities (text-ink, bg-card,
+   rounded-card, shadow-float, font-display); never hard-code a colour or font. */
+@theme {
+  --color-ink: #111214;
+  --color-muted: #656a73;
+  --color-line: #e9eaec;
+  --color-pill: #f2f3f5;
+  --color-card: #f4f5f6;
+  --color-card-brand: #edf2f9;
+  --color-brand: #164576;
+  --color-on-brand: #ffffff;
+
+  --radius-card: 2rem;
+  --radius-photo: 1.375rem;
+  --radius-float: 1.125rem;
+
+  --shadow-float: 0 12px 32px rgb(17 18 20 / 0.08);
+  --shadow-seg: 0 1px 3px rgb(17 18 20 / 0.12);
+}
+
+/* Font families come from next/font variables set on <html> in the root layout. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-accent: var(--font-instrument-serif), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}
+
+/* Segmented control: the white plate slides to the selected option and
+   stretches a little as it lands. */
+@keyframes seg-plate-stretch {
+  40% {
+    transform: scaleX(1.03);
+  }
+}
+
+@keyframes seg-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='seg-indicator'] {
+    transition:
+      transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+      width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-slot='seg-plate'][data-moved='true'] {
+    animation: seg-plate-stretch 420ms cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+
+  /* Cards of a newly shown panel rise in alongside the plate, one after the other. */
+  [role='tabpanel'][data-animate='true'] > * > * {
+    animation: seg-card-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  [role='tabpanel'][data-animate='true'] > * > :nth-child(2) {
+    animation-delay: 60ms;
+  }
+
+  /* Cards of the panel being left fade out underneath the incoming ones. */
+  [role='tabpanel'][data-animate='true'][data-leaving='true'] > * > * {
+    animation: seg-card-out 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+}
+
+@keyframes seg-card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+/* No cross-fade with reduced motion: the old panel goes away at once. */
+@media (prefers-reduced-motion: reduce) {
+  [role='tabpanel'][data-leaving='true'] {
+    display: none;
+  }
+}
