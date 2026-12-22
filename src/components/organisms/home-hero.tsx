@@ -1,74 +1,75 @@
-import { Fragment } from 'react';
-import { AccentText } from '../atoms/accent-text';
-import { FeatureCard, type FeatureCardContent } from './feature-card';
-import { SegmentedTabs } from './segmented-tabs';
+import { ButtonLink } from '../atoms/button-link';
+import {
+  AccentHeadline,
+  type HeadlinePart,
+} from '../molecules/accent-headline';
+import type { NavItem } from '../molecules/nav-links';
+import { RolePill, type RolePillContent } from '../molecules/role-pill';
 
-export type HeadlinePart = {
-  text: string;
-  accent?: boolean;
-};
-
-export type HeroAudience = {
-  id: string;
-  label: string;
-  /** Exactly two cards: the first wide, the second narrow. */
-  cards: readonly [FeatureCardContent, FeatureCardContent];
-};
+export type { HeadlinePart };
 
 type HomeHeroProps = {
   headline: readonly HeadlinePart[];
   lead: string;
-  switcherLabel: string;
-  audiences: readonly HeroAudience[];
+  primaryAction: NavItem;
+  secondaryAction: NavItem;
+  /** Up to four pills, scattered at fixed spots on wide screens. */
+  pills: readonly RolePillContent[];
 };
 
+// Where each pill sits on wide screens, and how far it tilts.
+const PILL_LAYOUT = [
+  { position: 'md:top-2 md:left-4', tilt: -4 },
+  { position: 'md:top-30 md:right-0', tilt: 3 },
+  { position: 'md:top-60 md:left-10', tilt: -2 },
+  { position: 'md:top-88 md:right-12', tilt: 4 },
+] as const;
+
+/** Navy opening field: headline, two audience actions and floating role pills. */
 export function HomeHero({
   headline,
   lead,
-  switcherLabel,
-  audiences,
+  primaryAction,
+  secondaryAction,
+  pills,
 }: HomeHeroProps) {
-  const tabs = audiences.map((audience, index) => {
-    const [first, second] = audience.cards;
-    // Alternate which side the wide card sits on so the two tabs feel different.
-    const isMirrored = index % 2 === 1;
-    return {
-      id: audience.id,
-      label: audience.label,
-      content: (
-        <div className="flex flex-wrap gap-6">
-          <FeatureCard
-            {...first}
-            tone={isMirrored ? 'brand' : 'neutral'}
-            width={isMirrored ? 'narrow' : 'wide'}
-          />
-          <FeatureCard
-            {...second}
-            tone={isMirrored ? 'neutral' : 'brand'}
-            width={isMirrored ? 'wide' : 'narrow'}
-          />
-        </div>
-      ),
-    };
-  });
-
   return (
-    <section className="mx-auto max-w-310 px-6 pt-14 pb-24 md:pt-28">
-      <div className="flex flex-col items-center text-center">
-        <h1 className="max-w-215 font-display text-[clamp(2.375rem,5vw,4.125rem)] leading-[1.1] font-normal tracking-[-0.035em] text-balance">
-          {headline.map((part, index) => (
-            <Fragment key={index}>
-              {part.accent ? <AccentText>{part.text}</AccentText> : part.text}
-            </Fragment>
-          ))}
+    <section className="mx-auto grid max-w-310 gap-14 px-6 pt-14 pb-24 md:grid-cols-[7fr_5fr] md:items-center md:pt-20 md:pb-32">
+      <div>
+        <h1
+          data-words
+          className="font-display text-[clamp(2.75rem,6vw,5.25rem)] leading-[1.02] font-normal tracking-[-0.04em] text-balance"
+        >
+          <AccentHeadline parts={headline} />
         </h1>
-        <p className="mt-6 max-w-[31em] font-display text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-normal font-light text-balance text-muted">
+        <p className="mt-7 max-w-[28em] font-display text-[clamp(1.125rem,1.5vw,1.3125rem)] leading-normal font-light text-on-brand-muted">
           {lead}
         </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ButtonLink href={primaryAction.href} variant="light">
+            {primaryAction.label}
+          </ButtonLink>
+          <ButtonLink href={secondaryAction.href} variant="outline-light">
+            {secondaryAction.label}
+          </ButtonLink>
+        </div>
       </div>
-      <div className="mt-11">
-        <SegmentedTabs label={switcherLabel} idBase="audience" tabs={tabs} />
-      </div>
+      <ul
+        aria-label="A few of our open roles"
+        className="flex flex-col items-start gap-5 md:relative md:block md:h-112"
+      >
+        {pills.slice(0, PILL_LAYOUT.length).map((pill, index) => {
+          const layout = PILL_LAYOUT[index] ?? PILL_LAYOUT[0];
+          return (
+            <li
+              key={pill.title}
+              className={`md:absolute ${layout.position} ${index % 2 === 1 ? 'self-end' : ''}`}
+            >
+              <RolePill {...pill} tilt={layout.tilt} index={index} />
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

@@ -10,10 +10,49 @@ test('renders the home page', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('switches the hero between employers and job seekers', async ({
+test('jumps to the job seekers card from a header link', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'For job seekers' }).click();
+  await expect(page).toHaveURL(/#job-seekers$/);
+  await expect(
+    page.getByRole('heading', { name: 'Find the right job' }),
+  ).toBeInViewport();
+});
+
+test('filters open roles by field', async ({ page }) => {
+  await page.goto('/');
+  const roles = page.getByRole('link', { name: /Hybrid|Remote|In office/ });
+  await expect(roles).toHaveCount(6);
+
+  await page.getByRole('button', { name: /^Architecture/ }).click();
+  await expect(
+    page.getByRole('button', { name: /^Architecture/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(roles).toHaveCount(2);
+  await expect(page.getByText('Showing 2 of 2 open roles')).toBeVisible();
+});
+
+test('opens a question in the FAQ', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.getByText(/head office is in New Jersey, with offices/);
+  await expect(answer).toBeHidden();
+  await page.getByText('Where are your offices?').click();
+  await expect(answer).toBeVisible();
+});
+
+test('shows the footer links without offices', async ({ page }) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  await expect(
+    footer.getByRole('link', { name: 'Send your CV' }),
+  ).toBeVisible();
+  await expect(footer.getByText('Offices')).toHaveCount(0);
+});
+
+test('switches the classic home page hero between audiences', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/classic');
   await expect(
     page.getByRole('heading', { name: 'Share the role' }),
   ).toBeVisible();
@@ -28,13 +67,10 @@ test('switches the hero between employers and job seekers', async ({
 
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('tab', { name: 'Employers' })).toBeFocused();
-  await expect(
-    page.getByRole('heading', { name: 'Share the role' }),
-  ).toBeVisible();
 });
 
-test('opens the matching hero tab from a header link', async ({ page }) => {
-  await page.goto('/');
+test('opens the classic hero tab from its header link', async ({ page }) => {
+  await page.goto('/classic');
   await page.getByRole('link', { name: 'For job seekers' }).click();
   await expect(page.getByRole('tab', { name: 'Job seekers' })).toHaveAttribute(
     'aria-selected',

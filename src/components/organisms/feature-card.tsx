@@ -12,10 +12,12 @@ export type FeatureCardContent = {
 type FeatureCardProps = FeatureCardContent & {
   tone: 'neutral' | 'brand';
   width: 'wide' | 'narrow';
+  /** Load the photo at once; set for cards visible on first paint (LCP). */
+  eager?: boolean;
 };
 
 const TONE_CLASS = {
-  neutral: 'bg-card',
+  neutral: 'bg-card-muted',
   brand: 'bg-card-brand',
 } as const;
 
@@ -32,6 +34,7 @@ export function FeatureCard({
   details,
   tone,
   width,
+  eager = false,
 }: FeatureCardProps) {
   return (
     <article
@@ -52,6 +55,7 @@ export function FeatureCard({
           src={image.src}
           alt={image.alt}
           fill
+          loading={eager ? 'eager' : 'lazy'}
           sizes="(min-width: 768px) 40vw, 80vw"
           className="object-cover"
         />

@@ -1,23 +1,28 @@
 @import 'tailwindcss';
 @import 'lenis/dist/lenis.css';
 
-/* Design tokens. Components use these through Tailwind utilities (text-ink, bg-card,
-   rounded-card, shadow-float, font-display); never hard-code a colour or font. */
+/* Design tokens. Components use these through Tailwind utilities (text-ink, bg-panel,
+   rounded-panel, shadow-float, font-display); never hard-code a colour or font. */
 @theme {
   --color-ink: #111214;
   --color-muted: #656a73;
-  --color-line: #e9eaec;
+  --color-line: #e6e3dc;
   --color-pill: #f2f3f5;
-  --color-card: #f4f5f6;
+  --color-card: #ffffff;
   --color-card-brand: #edf2f9;
+  --color-card-muted: #f4f5f6;
+  --color-panel: #f4f1ea;
   --color-brand: #164576;
   --color-on-brand: #ffffff;
+  --color-on-brand-muted: rgb(255 255 255 / 0.74);
 
+  --radius-panel: 3rem;
   --radius-card: 2rem;
   --radius-photo: 1.375rem;
   --radius-float: 1.125rem;
 
-  --shadow-float: 0 12px 32px rgb(17 18 20 / 0.08);
+  --shadow-float: 0 12px 32px rgb(17 18 20 / 0.1);
+  --shadow-pill: 0 18px 40px rgb(8 25 46 / 0.28);
   --shadow-seg: 0 1px 3px rgb(17 18 20 / 0.12);
 }
 
@@ -38,8 +43,184 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
   }
+
+  /* On the navy field the brand ring would vanish, so it turns white. */
+  [data-surface='field'] :focus-visible {
+    outline-color: var(--color-on-brand);
+  }
+
+  /* Panels sit inside the field; this later rule brings the brand ring back. */
+  [data-surface='panel'] :focus-visible {
+    outline-color: var(--color-brand);
+  }
+
+  ::selection {
+    background: var(--color-brand);
+    color: var(--color-on-brand);
+  }
 }
 
+/* Film grain over every page. A fixed SVG noise tile that never takes clicks. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll reveal. Hidden states apply only once the reveal script has marked the
+   page (html[data-reveal-ready]), so content stays visible without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Heading words brighten one after another, as they do on the reference. */
+  [data-reveal-ready] [data-words] .word {
+    display: inline-block;
+    opacity: 0.18;
+    transform: translateY(0.18em);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  [data-reveal-ready] [data-words][data-shown='true'] .word {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Cards and rows rise in, each a little after the one before. */
+  [data-reveal-ready] [data-rise] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  [data-reveal-ready] [data-rise][data-shown='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The tilted role pills drift gently, out of step with each other. */
+  [data-float] {
+    animation: pill-float 6s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * -1.6s);
+  }
+}
+
+@keyframes pill-float {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+/* Large photos open out from a slightly inset frame as they scroll into view.
+   Browsers without scroll-driven animations show the photo as it is. */
+@keyframes photo-reveal {
+  from {
+    clip-path: inset(6% 5% round 1.375rem);
+  }
+  to {
+    clip-path: inset(0 round 1.375rem);
+  }
+}
+
+@keyframes photo-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal='photo'] {
+      animation: photo-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+
+    [data-reveal='photo'] img {
+      animation: photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
+}
+
+/* Hiring steps, tied to scroll as on the reference: the line draws across,
+   each disc pops in as the line reaches it, then its text rises. Scrolling
+   back reverses it. Without scroll-driven animations everything shows. */
+@keyframes steps-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes step-disc {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes step-text {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Stacked layouts: each step plays as it enters. */
+    [data-step] {
+      view-timeline: --step;
+    }
+
+    [data-step-disc] {
+      animation: step-disc linear both;
+      animation-timeline: --step;
+      animation-range: entry 20% entry 60%;
+    }
+
+    [data-step-text] {
+      animation: step-text linear both;
+      animation-timeline: --step;
+      animation-range: entry 50% cover 40%;
+    }
+
+    /* One row: all steps follow the shared line, 10% of the scroll apart. */
+    @media (min-width: 64rem) {
+      [data-steps] {
+        view-timeline: --steps;
+      }
+
+      [data-steps-line] {
+        animation: steps-line linear both;
+        animation-timeline: --steps;
+        animation-range: cover 10% cover 40%;
+      }
+
+      [data-step-disc] {
+        animation-timeline: --steps;
+        animation-range: cover calc(8% + var(--i) * 10%) cover
+          calc(15% + var(--i) * 10%);
+      }
+
+      [data-step-text] {
+        animation-timeline: --steps;
+        animation-range: cover calc(14% + var(--i) * 10%) cover
+          calc(22% + var(--i) * 10%);
+      }
+    }
+  }
+}
+
+/* Classic home page (/classic). */
 /* Segmented control: the white plate slides to the selected option and
    stretches a little as it lands. */
 @keyframes seg-plate-stretch {

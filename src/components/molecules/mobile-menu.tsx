@@ -33,14 +33,15 @@ export function MobileMenu({ items }: MobileMenuProps) {
         aria-controls={panelId}
         aria-label={isOpen ? 'Close menu' : 'Open menu'}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink hover:border-ink active:bg-pill"
+        className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-white text-ink hover:bg-card-brand"
       >
         <Icon name={isOpen ? 'close' : 'menu'} size={18} />
       </button>
       <div
         id={panelId}
         hidden={!isOpen}
-        className="absolute inset-x-0 top-full z-40 border-b border-line bg-white px-6 pt-4 pb-8"
+        data-surface="panel"
+        className="absolute inset-x-0 top-full z-40 mt-2 rounded-card bg-white px-6 pt-4 pb-8 text-ink shadow-pill"
       >
         <NavLinks items={items} direction="column" onNavigate={close} />
       </div>
