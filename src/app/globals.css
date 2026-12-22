@@ -101,9 +101,58 @@ body::after {
     transition-delay: calc(var(--i, 0) * 80ms);
   }
 
+  /* Large cards travel further, as the reference's doors do. */
+  [data-reveal-ready] [data-rise='far'] {
+    transform: translateY(64px);
+  }
+
   [data-reveal-ready] [data-rise][data-shown='true'] {
     opacity: 1;
     transform: none;
+  }
+
+  /* Lists whose items arrive one after another once the list is in view:
+     rows slide in from the right, links from the left, chips pop, and the
+     closing pills spring up. Each child sets its own --i. */
+  [data-reveal-ready] [data-stagger] > * {
+    opacity: 0;
+    transform: translateX(40px);
+    transition:
+      opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  [data-reveal-ready] [data-stagger='left'] > * {
+    transform: translateX(-16px);
+  }
+
+  [data-reveal-ready] [data-stagger='pop'] > * {
+    transform: scale(0.8);
+    transition-duration: 400ms;
+    transition-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  [data-reveal-ready] [data-stagger='spring'] > * {
+    transform: translateY(30px) scale(0.6);
+    transition-duration: 700ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: calc(var(--i, 0) * 150ms);
+  }
+
+  [data-reveal-ready] [data-stagger][data-shown='true'] > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* The industries strip scrolls sideways in a loop; it holds the list twice
+     and moves by one copy. Hovering pauses it. */
+  [data-marquee] {
+    animation: marquee 40s linear infinite;
+  }
+
+  [data-marquee]:hover {
+    animation-play-state: paused;
   }
 
   /* The tilted role pills drift gently, out of step with each other. */
@@ -116,6 +165,35 @@ body::after {
 @keyframes pill-float {
   50% {
     translate: 0 -10px;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* With reduced motion the strip is a plain wrapped list and the copy goes. */
+@media (prefers-reduced-motion: reduce) {
+  [data-marquee] {
+    flex-wrap: wrap;
+    width: auto;
+  }
+
+  [data-marquee] > * {
+    flex-shrink: 1;
+  }
+
+  [data-marquee] > [aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* Hero pills drift up at different speeds as the page scrolls away. */
+@keyframes hero-drift {
+  to {
+    transform: translateY(calc(-48px - var(--i, 0) * 20px));
   }
 }
 
@@ -148,6 +226,12 @@ body::after {
       animation: photo-settle linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 50%;
+    }
+
+    [data-drift] {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 800px;
     }
   }
 }

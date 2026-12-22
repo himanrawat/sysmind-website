@@ -91,7 +91,7 @@ The structure follows the Kinship reference the team chose on 2026-12-23 (field,
 
 - Two shadows: `float` for hovered role rows and the mobile menu panel, `pill` for the tilted pills on the field.
 - Grain: one fixed `body::after` layer for every route; it never takes clicks.
-- Motion: heading words brighten one after another (`data-words`), cards and lists rise in (`data-rise`), large photos open from an inset frame on scroll, the hiring steps follow the scroll (a line draws across, each number disc pops in as the line reaches it, then its text rises; stacked layouts play each step as it enters), and the role pills drift slowly. Hidden starting states only apply after `ScrollReveal` runs, and every effect is off with reduced motion.
+- Motion: heading words brighten one after another (`data-words`), cards rise in (`data-rise`, audience cards further), list items arrive one after another (`data-stagger`: role and question rows slide in from the right, offer links from the left, filter chips pop, the closing pills spring up), the industries strip loops sideways (a plain wrapped list with reduced motion), the hero pills drift up as the page scrolls, large photos open from an inset frame on scroll, the hiring steps follow the scroll (a line draws across, each number disc pops in as the line reaches it, then its text rises; stacked layouts play each step as it enters), and the role pills drift slowly. Hidden starting states only apply after `ScrollReveal` runs, and every effect is off with reduced motion.
 
 ## Shapes
 

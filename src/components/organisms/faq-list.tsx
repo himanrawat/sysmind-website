@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ButtonLink } from '../atoms/button-link';
 import { Icon } from '../atoms/icon';
 import type { HeadlinePart } from '../molecules/accent-headline';
@@ -30,10 +31,11 @@ export function FaqList({ title, lead, action, items }: FaqListProps) {
           />
           <ButtonLink href={action.href}>{action.label}</ButtonLink>
         </div>
-        <div data-rise className="flex flex-col gap-3">
-          {items.map((item) => (
+        <div data-stagger className="flex flex-col gap-3">
+          {items.map((item, index) => (
             <details
               key={item.question}
+              style={{ '--i': index } as CSSProperties}
               className="group rounded-[1.75rem] bg-card open:pb-2"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-[1.75rem] py-4 pr-4 pl-7 font-display text-xl tracking-[-0.015em] [&::-webkit-details-marker]:hidden">

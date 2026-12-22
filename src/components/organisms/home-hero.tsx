@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ButtonLink } from '../atoms/button-link';
 import {
   AccentHeadline,
@@ -63,6 +64,8 @@ export function HomeHero({
           return (
             <li
               key={pill.title}
+              data-drift
+              style={{ '--i': index } as CSSProperties}
               className={`md:absolute ${layout.position} ${index % 2 === 1 ? 'self-end' : ''}`}
             >
               <RolePill {...pill} tilt={layout.tilt} index={index} />

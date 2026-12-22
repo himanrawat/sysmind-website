@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ButtonLink } from '../atoms/button-link';
 import { Icon } from '../atoms/icon';
 import type { NavItem } from '../molecules/nav-links';
@@ -57,15 +57,17 @@ export function RoleBoard({
         <div
           role="group"
           aria-label="Filter roles by field"
+          data-stagger="pop"
           className="mt-12 flex flex-wrap gap-2"
         >
-          {chips.map((chip) => {
+          {chips.map((chip, index) => {
             const isActive = chip.id === category;
             return (
               <button
                 key={chip.label}
                 type="button"
                 aria-pressed={isActive}
+                style={{ '--i': index } as CSSProperties}
                 onClick={() => setCategory(chip.id)}
                 className={`inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-5 font-medium motion-safe:transition-colors ${isActive ? 'bg-ink text-white' : 'border border-ink/15 text-ink hover:border-ink'}`}
               >
@@ -77,9 +79,16 @@ export function RoleBoard({
             );
           })}
         </div>
-        <ul data-rise className="mt-8 flex flex-col gap-3" aria-live="polite">
-          {shown.map((role) => (
-            <li key={`${role.title}-${role.location}`}>
+        <ul
+          data-stagger
+          className="mt-8 flex flex-col gap-3"
+          aria-live="polite"
+        >
+          {shown.map((role, index) => (
+            <li
+              key={`${role.title}-${role.location}`}
+              style={{ '--i': index } as CSSProperties}
+            >
               <Link
                 href={action.href}
                 className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 rounded-[1.75rem] bg-card py-4 pr-3 pl-6 hover:shadow-float md:grid-cols-[2.2fr_1fr_1.4fr_auto] md:rounded-full md:py-3 md:pl-8 motion-safe:transition-shadow"

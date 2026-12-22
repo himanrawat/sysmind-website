@@ -48,7 +48,7 @@ export function AudienceCards({
               <article
                 key={audience.id}
                 id={audience.id}
-                data-rise
+                data-rise="far"
                 style={{ '--i': index } as CSSProperties}
                 className={`flex scroll-mt-28 flex-col rounded-card p-3 md:p-4 ${isBrand ? 'bg-brand text-on-brand' : 'bg-card text-ink'}`}
               >
@@ -68,10 +68,11 @@ export function AudienceCards({
                   <h3 className="font-display text-[clamp(1.75rem,2.4vw,2.25rem)] leading-tight tracking-[-0.03em]">
                     {audience.title}
                   </h3>
-                  <ul className="mt-6 mb-10">
-                    {audience.offers.map((offer) => (
+                  <ul data-stagger="left" className="mt-6 mb-10">
+                    {audience.offers.map((offer, offerIndex) => (
                       <li
                         key={offer.label}
+                        style={{ '--i': offerIndex + 2 } as CSSProperties}
                         className={`border-t ${isBrand ? 'border-white/20' : 'border-line'}`}
                       >
                         <Link
@@ -106,13 +107,30 @@ export function AudienceCards({
             );
           })}
         </div>
-        <div className="mt-20 grid gap-6 border-t border-line pt-10 md:grid-cols-[12rem_1fr] md:items-center">
+        <div
+          data-rise
+          className="mt-20 grid gap-6 border-t border-line pt-10 md:grid-cols-[12rem_1fr] md:items-center"
+        >
           <p className="text-muted">{industriesLabel}</p>
-          <ul className="flex flex-wrap gap-x-9 gap-y-3 font-display text-[22px] tracking-[-0.02em] text-ink/80">
-            {industries.map((industry) => (
-              <li key={industry}>{industry}</li>
-            ))}
-          </ul>
+          {/* Faded edges hide where the loop starts again. */}
+          <div className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:[mask-image:none]">
+            <div
+              data-marquee
+              className="flex w-max font-display text-[22px] tracking-[-0.02em] text-ink/80"
+            >
+              {[false, true].map((copy) => (
+                <ul
+                  key={String(copy)}
+                  aria-hidden={copy || undefined}
+                  className="flex shrink-0 flex-wrap gap-x-9 gap-y-3 pr-9"
+                >
+                  {industries.map((industry) => (
+                    <li key={industry}>{industry}</li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

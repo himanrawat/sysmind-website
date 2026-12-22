@@ -26,10 +26,9 @@ export function RolePill({
   index,
 }: RolePillProps) {
   return (
-    <div style={{ rotate: `${tilt}deg` }}>
+    <div style={{ rotate: `${tilt}deg`, '--i': index } as CSSProperties}>
       <div
         data-float
-        style={{ '--i': index } as CSSProperties}
         className={`inline-flex items-center gap-3.5 rounded-full py-2.5 pr-7 pl-2.5 text-ink shadow-pill ${tone === 'white' ? 'bg-white' : 'bg-card-brand pl-7'}`}
       >
         {avatar && (

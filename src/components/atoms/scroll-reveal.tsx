@@ -3,10 +3,10 @@
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
-const SELECTOR = '[data-words], [data-rise]';
+const SELECTOR = '[data-words], [data-rise], [data-stagger]';
 
 /**
- * Marks elements with data-words or data-rise as shown when they scroll into
+ * Marks elements with data-words, data-rise or data-stagger as shown when they scroll into
  * view. The hidden starting state lives in globals.css and only applies after
  * this runs, so the page reads fine without JavaScript.
  */

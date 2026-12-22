@@ -46,7 +46,10 @@ export function ClosingCta({
             </ButtonLink>
           </div>
         </div>
-        <div className="flex flex-col items-start gap-6 md:items-end">
+        <div
+          data-stagger="spring"
+          className="flex flex-col items-start gap-6 md:items-end"
+        >
           <RolePill {...pills[0]} tilt={-3} index={0} />
           <RolePill {...pills[1]} tilt={4} index={1} />
         </div>
